@@ -273,10 +273,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .sr{position:absolute;left:-9999px}.ab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,7vw,110px);align-items:center}
 @media(max-width:900px){.ab{grid-template-columns:1fr}}
 .about .lede+.lede{margin-top:14px;font-size:17px}
-.abphoto{margin:clamp(40px,6vw,72px) 0 0;aspect-ratio:21/8;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#eef4ff,#f7f9fc);border:1px dashed #bcd0ff;display:grid;place-items:center;text-align:center;color:#0a47c9}
-.abphoto div{display:grid;justify-items:center;gap:8px;padding:20px}.abphoto b{font:600 20px "Inter Tight",sans-serif}.abphoto small{color:var(--mute);font-size:14px}
-.abphoto img{width:100%;height:100%;object-fit:cover}
-@media(max-width:600px){.abphoto{aspect-ratio:4/3}}
+.abphoto{margin:clamp(40px,6vw,72px) 0 0;display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:clamp(28px,5vw,72px);align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2vw,24px)}
+.abphoto img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;box-shadow:0 24px 48px -24px #0a0f1c40}
+.abphoto figcaption{padding:clamp(8px,2vw,24px) clamp(8px,3vw,40px) clamp(8px,2vw,24px) 0}
+.abphoto figcaption b{display:block;font:600 clamp(24px,2.6vw,34px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.abphoto figcaption p{color:var(--mute);margin-top:14px;max-width:44ch}
+.abphoto figcaption .btn{margin-top:28px}
+@media(max-width:760px){.abphoto{grid-template-columns:1fr}.abphoto figcaption{padding:4px 8px 12px}}
 .abcard{position:relative;border-radius:28px;padding:clamp(28px,4vw,48px);background:linear-gradient(160deg,#0a5cff,#0039b3);color:#fff;overflow:hidden;box-shadow:0 40px 80px -30px #0a5cff80}
 .abcard::before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff26 1.2px,transparent 1.2px) 0 0/22px 22px;-webkit-mask:linear-gradient(200deg,#000,transparent 70%);mask:linear-gradient(200deg,#000,transparent 70%)}
 .abcard .big{position:relative;display:flex;align-items:flex-end;gap:14px;padding-bottom:28px;border-bottom:1px solid #ffffff33}
@@ -451,7 +454,7 @@ footer.big .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
     </ul>
    </div>
   </div>
-  <div class="wrap"><figure class="abphoto" id="abPhoto"><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg><b>Aquí va una foto real de IVI</b><small>Tu equipo, tu almacén o una entrega. Mándamela y la coloco.</small></div></figure></div>
+  <div class="wrap"><figure class="abphoto" id="abPhoto"><img src="img/ivi-tablero-720.webp" srcset="img/ivi-tablero-720.webp 720w, img/ivi-tablero.webp 1125w" sizes="(max-width:760px) 100vw, 420px" width="1125" height="1406" loading="lazy" alt="Arrancador a tensión reducida por autotransformador con interruptor y contactores Siemens"><figcaption><span class="kick">Trabajo real de IVI</span><b>Arrancador a tensión reducida por autotransformador</b><p>Interruptor de caja moldeada Siemens, contactores Siemens y autotransformador de arranque. Así se ve la protección y el control de un motor bien resuelto.</p><a class="btn ghost" href="#contacto">Cotiza tu tablero</a></figcaption></figure></div>
  </section>
 
  <section class="sec" aria-labelledby="whyT" style="padding-top:0">
