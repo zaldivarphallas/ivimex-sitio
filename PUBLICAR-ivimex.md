@@ -1,51 +1,40 @@
-# Publicar el sitio de IVI en ivimex.com
+# Publicar ivimex.com en Vercel
 
-Recomendación: **Netlify, plan gratuito** (permite uso comercial). Vercel también funciona, pero su plan gratuito (Hobby) es solo para uso personal no comercial; para IVI habría que pagar Vercel Pro (20 USD al mes).
-
-El paquete listo está en `sitio-ivi-deploy-ivimex.zip`: el sitio, las imágenes, el catálogo y la función del asesor AI (`netlify/functions/chat.mjs`).
-
-## 1. Subir el sitio (10 minutos)
-
-1. Crea una cuenta en https://app.netlify.com con ventas@ivimex.com.
-2. Como el sitio lleva la función del asesor, súbelo con la CLI o desde GitHub, no con arrastrar y soltar (Netlify Drop no publica funciones):
-   - CLI: `npm i -g netlify-cli`, `netlify login`, y dentro de la carpeta descomprimida `netlify deploy --prod`.
-   - O crea un repositorio privado en GitHub con estos archivos y conéctalo en Netlify > Add new site > Import an existing project.
-3. Netlify te da una dirección como `ivi-xxxx.netlify.app`. Revisa ahí que todo se vea bien.
+## 1. Importar el sitio
+1. Entra a https://vercel.com/new con tu cuenta.
+2. En "Import Git Repository" elige `ivimex-sitio` (si no aparece, da clic en "Adjust GitHub App Permissions" y dale acceso a ese repositorio).
+3. No cambies nada (Framework Preset: Other) y da clic en **Deploy**.
+4. Vercel te da una dirección `ivimex-sitio.vercel.app` para revisar.
 
 ## 2. Activar el asesor AI
+1. Saca una API key en https://console.anthropic.com (agrega método de pago y pon un límite mensual, por ejemplo 10 USD).
+2. En Vercel: tu proyecto > **Settings** > **Environment Variables** > nombre `ANTHROPIC_API_KEY`, valor tu key > Save.
+3. **Deployments** > los tres puntos del último > **Redeploy**.
 
-1. Crea una cuenta en https://console.anthropic.com, agrega un método de pago y genera una API key.
-   - Costo aproximado: con el modelo Claude Haiku cada conversación cuesta centavos de dólar. Pon un límite de gasto mensual en la consola (por ejemplo 10 USD).
-2. En Netlify: Site configuration > Environment variables > Add variable:
-   - Nombre: `ANTHROPIC_API_KEY`
-   - Valor: tu API key
-3. Vuelve a publicar (Deploys > Trigger deploy).
+Sin la key el asesor funciona con respuestas básicas del catálogo.
 
-Sin la API key el asesor sigue funcionando con respuestas básicas del catálogo.
+## 3. Conectar ivimex.com sin tocar el correo
+1. En Vercel: proyecto > **Settings** > **Domains** > escribe `ivimex.com` > Add. Acepta la opción recomendada (redirigir www a ivimex.com).
+2. Vercel te muestra los registros. Normalmente son:
 
-## 3. Conectar ivimex.com (sin tocar el correo)
+| Tipo  | Host | Valor                 |
+|-------|------|-----------------------|
+| A     | @    | 76.76.21.21           |
+| CNAME | www  | cname.vercel-dns.com  |
 
-En Netlify: Domain management > Add a domain > `ivimex.com`. Netlify te mostrará los valores exactos; normalmente son estos.
+   Si Vercel muestra otros valores, usa los que te muestre Vercel.
+3. En **Squarespace Domains** (Domains > ivimex.com > DNS > Custom records) agrega esos dos registros.
 
-En **Squarespace Domains** (donde quedó el dominio comprado con Google Workspace): Domains > ivimex.com > DNS > Custom records.
+**No borres ni cambies:** los registros **MX** de Google, el **TXT** de SPF (`v=spf1 include:_spf.google.com ~all`), el de verificación de Google ni el **DKIM** (`google._domainkey`). Son los del correo ventas@ivimex.com.
 
-| Tipo  | Host | Valor                          |
-|-------|------|--------------------------------|
-| A     | @    | 75.2.60.5                      |
-| CNAME | www  | ivi-xxxx.netlify.app (el tuyo) |
+Si ya hay un registro A o CNAME en `@` o `www` de Squarespace (los "Squarespace Defaults" del sitio web), quita solo esos.
 
-**No borres ni cambies:**
-- Los registros **MX** de Google (son los del correo ventas@ivimex.com).
-- Los registros **TXT** de verificación de Google y SPF (`v=spf1 include:_spf.google.com ~all`).
-- Cualquier registro **DKIM** (`google._domainkey`).
+En minutos o unas horas Vercel marca el dominio como "Valid Configuration" y activa el HTTPS solo.
 
-Si ya existe un registro A o CNAME en `@` o `www` que apunte a Squarespace (por ejemplo un "Squarespace Defaults" de sitio web), quita solo esos para que no choquen con los de Netlify.
+## 4. Revisión
+- Abre https://ivimex.com y https://www.ivimex.com.
+- Prueba el asesor, la cotización y el botón de WhatsApp.
+- Manda un correo de prueba a ventas@ivimex.com.
 
-Los cambios tardan de minutos a unas horas. Netlify activa el HTTPS (candado) solo, cuando ve los registros.
-
-## 4. Revisión final
-
-- Abre https://ivimex.com y https://www.ivimex.com (debe redirigir al primero).
-- Prueba el asesor, el carrito de cotización y el botón de WhatsApp (771 191 4796).
-- Manda un correo de prueba a ventas@ivimex.com para confirmar que el correo sigue funcionando.
-- Da de alta el sitio en Google Search Console y en Google Business Profile con la dirección de Colima 49.
+## Nota sobre el plan
+El plan gratuito de Vercel (Hobby) es para uso personal no comercial. Para un sitio de empresa Vercel pide el plan Pro (20 USD al mes). Puedes empezar en Hobby para probar y cambiar a Pro antes de anunciarlo.

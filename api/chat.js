@@ -1,10 +1,10 @@
-// Asesor IVI: recibe la conversación del sitio y responde con Claude.
-// Requiere la variable de entorno ANTHROPIC_API_KEY (Netlify > Site configuration > Environment variables).
+// Asesor IVI en Vercel: recibe la conversación del sitio y responde con Claude.
+// Requiere la variable de entorno ANTHROPIC_API_KEY (Vercel > Project > Settings > Environment Variables).
 const MODEL = process.env.IVI_MODEL || "claude-haiku-5-5";
 const GUARD = "Eres el asesor de ventas en línea de IVI. Solo hablas de material eléctrico industrial, de los productos del catálogo de IVI y de cómo cotizar. Si te piden otra cosa, regresa amablemente al tema.";
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
-export default async (req) => {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+export async function POST(req) {
   let body;
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const system = typeof body.system === "string" ? body.system.slice(0, 120000) : "";
@@ -27,6 +27,4 @@ export default async (req) => {
   const data = await r.json();
   const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
   return json({ text });
-};
-
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
+}
