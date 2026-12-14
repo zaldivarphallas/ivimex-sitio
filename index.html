@@ -320,6 +320,9 @@ footer.big h4{margin:0 0 14px;font:600 14px Inter,sans-serif;color:var(--ink)}
 footer.big ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 footer.big a{color:var(--mute);text-decoration:none;font-size:15px}footer.big a:hover{color:var(--blue)}
 footer.big p{color:var(--mute);font-size:15px;max-width:36ch;margin-top:14px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.priv{font-size:13px;color:var(--mute);margin-top:10px}
+.priv a{color:var(--blue)}
 footer.big .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:56px;padding-top:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .wa{position:fixed;right:22px;bottom:22px;z-index:35;width:60px;height:60px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px -8px #25d36699;transition:transform .25s}
 .wa:hover{transform:scale(1.08)}
@@ -489,8 +492,10 @@ footer.big .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
     <div class="two"><label>Nombre<input id="lName" required></label><label>Empresa<input id="lCo"></label></div>
     <div class="two"><label>Teléfono<input id="lTel" type="tel" required></label><label>Ciudad<input id="lCity"></label></div>
     <label>¿Qué necesitas?<textarea id="lMsg" rows="4"></textarea></label>
+    <input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn" type="submit">Enviar por WhatsApp</button>
     <div id="leadOut" class="waLink"></div>
+    <p class="priv">Usamos tus datos solo para atender tu solicitud. Consulta nuestro <a href="aviso-privacidad.html">aviso de privacidad</a>.</p>
    </form>
   </div>
  </section>
@@ -544,7 +549,7 @@ footer.big .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
    <div><h4>Sitio</h4><ul><li><a href="#categorias">Categorías</a></li><li><a href="#catalogo">Catálogo</a></li><li><a href="#asesor">Asesor AI</a></li><li><a href="#nosotros">Quiénes somos</a></li><li><a href="#contacto">Contacto</a></li></ul></div>
    <div><h4>Contacto</h4><ul><li><a href="tel:+527711914796" class="phone"></a></li><li><a href="mailto:ventas@ivimex.com">ventas@ivimex.com</a></li><li><a href="https://www.google.com/maps/search/?api=1&query=Colima+49,+Jardines+de+Guadalupe,+Nezahualc%C3%B3yotl,+Estado+de+M%C3%A9xico" target="_blank" rel="noopener">Colima 49, Jardines de Guadalupe, Nezahualcóyotl, Edo. Méx.</a></li></ul></div>
   </div>
-  <div class="legal"><span>© IVI · Interruptores y Variadores Industriales</span><span>Square D, Siemens, Eaton y Delta son marcas de sus respectivos dueños.</span></div>
+  <div class="legal"><span>© IVI · Interruptores y Variadores Industriales</span><span><a href="aviso-privacidad.html">Aviso de privacidad</a> · Square D, Siemens, Eaton y Delta son marcas de sus respectivos dueños.</span></div>
  </div>
 </footer>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Ficha técnica"><div class="box" id="sheetBox"></div></div>
@@ -560,8 +565,10 @@ footer.big .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
   <form class="f" id="qForm">
    <div class="two"><label>Nombre<input id="qName" required></label><label>Teléfono<input id="qTel" type="tel" required></label></div>
    <label>Empresa y ciudad<input id="qCo"></label>
+   <input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
    <button class="btn" type="submit">Solicitar cotización por WhatsApp</button>
    <div id="qOut" class="waLink"></div>
+   <p class="priv">Usamos tus datos solo para atender tu solicitud. Consulta nuestro <a href="aviso-privacidad.html">aviso de privacidad</a>.</p>
   </form>
  </div>
 </aside>
@@ -848,10 +855,14 @@ function waOut(el,text){
  const url=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
  el.innerHTML=`Listo. <a href="${url}" target="_blank" rel="noopener">Abrir WhatsApp con tu mensaje</a>. Si no se abre, escríbenos al ${esc(fmtPhone())}.`;
 }
+// Registro en la hoja de cotizaciones de IVI (no bloquea WhatsApp si falla).
+function logLead(d,form){try{fetch("/api/lead",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({...d,web:form.querySelector(".hp")?.value||""})}).catch(()=>{})}catch(_){}}
 $("#qForm").addEventListener("submit",e=>{e.preventDefault();
  if(!cart.length){toast("Agrega al menos un producto");return}
+ logLead({tipo:"cotizacion",nombre:$("#qName").value,telefono:$("#qTel").value,empresa:$("#qCo").value,items:cart.map(c=>({id:c.id,n:c.n}))},e.target);
  waOut($("#qOut"),`Hola, solicito cotización:\n${cart.map(c=>`• ${c.n} x ${c.id}`).join("\n")}\n\nNombre: ${$("#qName").value}\nTel: ${$("#qTel").value}\nEmpresa/ciudad: ${$("#qCo").value}`)});
 $("#lead").addEventListener("submit",e=>{e.preventDefault();
+ logLead({tipo:"contacto",nombre:$("#lName").value,telefono:$("#lTel").value,empresa:$("#lCo").value,ciudad:$("#lCity").value,mensaje:$("#lMsg").value},e.target);
  waOut($("#leadOut"),`Hola, me interesa información.\nNombre: ${$("#lName").value}\nEmpresa: ${$("#lCo").value}\nTel: ${$("#lTel").value}\nCiudad: ${$("#lCity").value}\n\n${$("#lMsg").value}`)});
 
 /* ---------- AI advisor ---------- */
