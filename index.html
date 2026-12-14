@@ -936,7 +936,7 @@ async function ask(q){
    text=r.text;
   }else{
    const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({system:buildSys(hist.filter(m=>m.role==="user").map(m=>m.content)),messages:hist.slice(-12)})}).catch(()=>null);
-   if(r&&r.ok){text=(await r.json()).text}else{await new Promise(r=>setTimeout(r,400));text=localAnswer(q)}
+   if(r&&r.ok){text=(await r.json()).text||localAnswer(q)}else{await new Promise(r=>setTimeout(r,400));text=localAnswer(q)}
   }
  }catch(err){text=localAnswer(q)}
  el.textContent=text;picks(el,text);hist.push({role:"assistant",content:text});

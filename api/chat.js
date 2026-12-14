@@ -21,10 +21,12 @@ export async function POST(req) {
       "x-api-key": process.env.ANTHROPIC_API_KEY,
       "anthropic-version": "2023-06-01",
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: GUARD + "\n\n" + system, messages }),
+    // Sin razonamiento extendido: respuestas rápidas y cortas para el chat.
+    body: JSON.stringify({ model: MODEL, max_tokens: 2000, thinking: { type: "disabled" }, system: GUARD + "\n\n" + system, messages }),
   });
   if (!r.ok) return json({ error: "upstream " + r.status }, 502);
   const data = await r.json();
   const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
+  if (!text) return json({ error: "empty", stop_reason: data.stop_reason }, 502);
   return json({ text });
 }
