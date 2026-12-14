@@ -21,8 +21,8 @@ export async function POST(req) {
       "x-api-key": process.env.ANTHROPIC_API_KEY,
       "anthropic-version": "2023-06-01",
     },
-    // Sin razonamiento extendido: respuestas rápidas y cortas para el chat.
-    body: JSON.stringify({ model: MODEL, max_tokens: 2000, thinking: { type: "disabled" }, system: GUARD + "\n\n" + system, messages }),
+    // Razonamiento adaptativo con esfuerzo bajo: rápido, pero calcula bien.
+    body: JSON.stringify({ model: MODEL, max_tokens: 6000, output_config: { effort: "low" }, system: GUARD + "\n\n" + system, messages }),
   });
   if (!r.ok) return json({ error: "upstream " + r.status }, 502);
   const data = await r.json();
